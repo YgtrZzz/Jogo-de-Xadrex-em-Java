@@ -1,0 +1,47 @@
+.root-pane {
+	-fx-background-color: #1e242b;
+	-fx-font-family: "Segoe UI", sans-serif;
+}
+
+.board-wrapper {
+	-fx-background-color: #1e242b;
+}
+
+.chess-board {
+	-fx-background-color: #2c343e;
+	-fx-padding: 8px;
+	-fx-background-radius: 6px;
+	-fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.45), 16, 0.2, 0, 4);
+}
+
+.side-panel {
+	-fx-background-color: #262e37;
+	-fx-border-color: #36414d;
+	-fx-border-width: 0 0 0 1;
+}
+
+.panel-title {
+	-fx-font-size: 18px;
+	-fx-font-weight: bold;
+	-fx-text-fill: #f0f4f8;
+}
+
+.info-label {
+	-fx-font-size: 14px;
+	-fx-text-fill: #cbd5e1;
+}
+
+.player-label {
+	-fx-font-size: 15px;
+	-fx-font-weight: bold;
+	-fx-text-fill: #f8fafc;
+	-fx-padding: 6 10 6 10;
+	-fx-background-color: #334155;
+	-fx-background-radius: 6px;
+}
+
+.status-label {
+	-fx-font-size: 14px;
+	-fx-font-weight: bold;
+	-fx-text-fill: #f87171;
+}
