@@ -3,9 +3,12 @@ package gui;
 import java.net.URL;
 import java.util.ResourceBundle;
 
+import chess.ChessException;
 import chess.ChessMatch;
 import chess.ChessPiece;
+import chess.ChessPosition;
 import chess.Color;
+import chess.pieces.King;
 import gui.util.PieceSymbols;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -41,6 +44,12 @@ public class ChessViewController implements Initializable {
 
 	private ChessMatch chessMatch;
 	private Button[][] squareButtons = new Button[8][8];
+
+	private ChessPosition selectedSource;
+	private boolean[][] possibleMoves;
+	private ChessPosition lastMoveSource;
+	private ChessPosition lastMoveTarget;
+	private String feedbackMessage = "";
 
 	@FXML
 	public void onMenuItemNewGameAction() {
@@ -80,6 +89,11 @@ public class ChessViewController implements Initializable {
 				square.setFocusTraversable(false);
 				square.getStyleClass().add("square");
 				square.getStyleClass().add((row + col) % 2 == 0 ? "square-light" : "square-dark");
+
+				final int r = row;
+				final int c = col;
+				square.setOnAction(e -> handleSquareClick(r, c));
+
 				squareButtons[row][col] = square;
 				boardGrid.add(square, col + 1, row);
 			}
@@ -94,6 +108,75 @@ public class ChessViewController implements Initializable {
 		}
 	}
 
+	private void handleSquareClick(int row, int col) {
+		if (chessMatch.getCheckMate()) {
+			return;
+		}
+
+		ChessPosition clicked = toChessPosition(row, col);
+		ChessPiece[][] pieces = chessMatch.getPieces();
+		ChessPiece clickedPiece = pieces[row][col];
+
+		if (selectedSource == null) {
+			selectPiece(clicked);
+			updateView();
+			return;
+		}
+
+		if (isSamePosition(selectedSource, clicked)) {
+			clearSelection();
+			feedbackMessage = "";
+			updateView();
+			return;
+		}
+
+		if (clickedPiece != null && clickedPiece.getColor() == chessMatch.getCurrentPlayer() && (possibleMoves == null || !possibleMoves[row][col])) {
+			selectPiece(clicked);
+			updateView();
+			return;
+		}
+
+		try {
+			ChessPosition origin = selectedSource;
+			chessMatch.performChessMove(origin, clicked);
+			lastMoveSource = origin;
+			lastMoveTarget = clicked;
+			feedbackMessage = "";
+			clearSelection();
+		}
+		catch (ChessException e) {
+			feedbackMessage = e.getMessage();
+			clearSelection();
+		}
+
+		updateView();
+	}
+
+	private void selectPiece(ChessPosition position) {
+		try {
+			possibleMoves = chessMatch.possibleMoves(position);
+			selectedSource = position;
+			feedbackMessage = "";
+		}
+		catch (ChessException e) {
+			clearSelection();
+			feedbackMessage = e.getMessage();
+		}
+	}
+
+	private void clearSelection() {
+		selectedSource = null;
+		possibleMoves = null;
+	}
+
+	private ChessPosition toChessPosition(int row, int col) {
+		return new ChessPosition((char) ('a' + col), 8 - row);
+	}
+
+	private boolean isSamePosition(ChessPosition a, ChessPosition b) {
+		return a != null && b != null && a.getColumn() == b.getColumn() && a.getRow() == b.getRow();
+	}
+
 	private void updateView() {
 		ChessPiece[][] pieces = chessMatch.getPieces();
 
@@ -101,7 +184,37 @@ public class ChessViewController implements Initializable {
 			for (int col = 0; col < 8; col++) {
 				Button btn = squareButtons[row][col];
 				ChessPiece piece = pieces[row][col];
-				btn.getStyleClass().removeAll("piece-white", "piece-black");
+				ChessPosition currentPos = toChessPosition(row, col);
+
+				btn.getStyleClass().removeAll(
+						"piece-white",
+						"piece-black",
+						"square-selected",
+						"square-possible",
+						"square-capture",
+						"square-last-move",
+						"square-check");
+
+				if (isSamePosition(lastMoveSource, currentPos) || isSamePosition(lastMoveTarget, currentPos)) {
+					btn.getStyleClass().add("square-last-move");
+				}
+
+				if (chessMatch.getCheck() && piece instanceof King && piece.getColor() == chessMatch.getCurrentPlayer()) {
+					btn.getStyleClass().add("square-check");
+				}
+
+				if (isSamePosition(selectedSource, currentPos)) {
+					btn.getStyleClass().add("square-selected");
+				}
+
+				if (possibleMoves != null && possibleMoves[row][col]) {
+					if (piece != null) {
+						btn.getStyleClass().add("square-capture");
+					}
+					else {
+						btn.getStyleClass().add("square-possible");
+					}
+				}
 
 				if (piece == null) {
 					btn.setText("");
@@ -115,5 +228,16 @@ public class ChessViewController implements Initializable {
 
 		lblTurn.setText("Turno: " + chessMatch.getTurn());
 		lblCurrentPlayer.setText("Vez: " + (chessMatch.getCurrentPlayer() == Color.WHITE ? "BRANCAS" : "PRETAS"));
+
+		if (chessMatch.getCheckMate()) {
+			String winner = chessMatch.getCurrentPlayer() == Color.WHITE ? "BRANCAS" : "PRETAS";
+			lblStatus.setText("XEQUE-MATE! Vencedor: " + winner);
+		}
+		else if (chessMatch.getCheck()) {
+			lblStatus.setText("XEQUE!");
+		}
+		else {
+			lblStatus.setText(feedbackMessage);
+		}
 	}
 }

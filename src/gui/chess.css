@@ -38,6 +38,44 @@
 	-fx-background-color: #b58863;
 }
 
+.square-last-move.square-light {
+	-fx-background-color: #f6ea7b;
+}
+
+.square-last-move.square-dark {
+	-fx-background-color: #dac34b;
+}
+
+.square-selected {
+	-fx-background-color: #38bdf8;
+	-fx-border-color: #0284c7;
+	-fx-border-width: 3px;
+}
+
+.square-possible.square-light {
+	-fx-background-color: #86efac;
+	-fx-border-color: #16a34a;
+	-fx-border-width: 2px;
+}
+
+.square-possible.square-dark {
+	-fx-background-color: #4ade80;
+	-fx-border-color: #15803d;
+	-fx-border-width: 2px;
+}
+
+.square-capture {
+	-fx-background-color: #f87171;
+	-fx-border-color: #b91c1c;
+	-fx-border-width: 3px;
+}
+
+.square-check {
+	-fx-background-color: #ef4444;
+	-fx-border-color: #991b1b;
+	-fx-border-width: 3px;
+}
+
 .square:hover {
 	-fx-opacity: 0.92;
 }
@@ -79,7 +117,8 @@
 }
 
 .status-label {
-	-fx-font-size: 14px;
+	-fx-font-size: 13px;
 	-fx-font-weight: bold;
 	-fx-text-fill: #f87171;
+	-fx-wrap-text: true;
 }
