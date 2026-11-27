@@ -102,18 +102,34 @@
 	-fx-text-fill: #f0f4f8;
 }
 
+.section-title {
+	-fx-font-size: 13px;
+	-fx-font-weight: bold;
+	-fx-text-fill: #94a3b8;
+}
+
 .info-label {
 	-fx-font-size: 14px;
 	-fx-text-fill: #cbd5e1;
 }
 
 .player-label {
-	-fx-font-size: 15px;
+	-fx-font-size: 14px;
 	-fx-font-weight: bold;
-	-fx-text-fill: #f8fafc;
-	-fx-padding: 6 10 6 10;
-	-fx-background-color: #334155;
+	-fx-padding: 8 12 8 12;
 	-fx-background-radius: 6px;
+}
+
+.player-white-turn {
+	-fx-background-color: #f8fafc;
+	-fx-text-fill: #0f172a;
+}
+
+.player-black-turn {
+	-fx-background-color: #0f172a;
+	-fx-text-fill: #f8fafc;
+	-fx-border-color: #475569;
+	-fx-border-radius: 6px;
 }
 
 .status-label {
@@ -121,4 +137,55 @@
 	-fx-font-weight: bold;
 	-fx-text-fill: #f87171;
 	-fx-wrap-text: true;
+}
+
+.captured-box {
+	-fx-background-color: #1e242b;
+	-fx-padding: 6px;
+	-fx-background-radius: 6px;
+}
+
+.captured-piece-white {
+	-fx-font-family: "Segoe UI Symbol", "DejaVu Sans", sans-serif;
+	-fx-font-size: 20px;
+	-fx-text-fill: #ffffff;
+}
+
+.captured-piece-black {
+	-fx-font-family: "Segoe UI Symbol", "DejaVu Sans", sans-serif;
+	-fx-font-size: 20px;
+	-fx-text-fill: #facc15;
+}
+
+.history-list {
+	-fx-background-color: #1e242b;
+	-fx-control-inner-background: #1e242b;
+	-fx-text-fill: #e2e8f0;
+	-fx-border-color: #36414d;
+	-fx-border-radius: 6px;
+	-fx-background-radius: 6px;
+}
+
+.history-list .list-cell {
+	-fx-text-fill: #e2e8f0;
+	-fx-font-size: 12px;
+	-fx-background-color: transparent;
+}
+
+.history-list .list-cell:filled:odd {
+	-fx-background-color: #242c35;
+}
+
+.action-button {
+	-fx-background-color: #2563eb;
+	-fx-text-fill: #ffffff;
+	-fx-font-size: 14px;
+	-fx-font-weight: bold;
+	-fx-padding: 10 16 10 16;
+	-fx-background-radius: 6px;
+	-fx-cursor: hand;
+}
+
+.action-button:hover {
+	-fx-background-color: #1d4ed8;
 }

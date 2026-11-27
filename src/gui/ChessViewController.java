@@ -1,7 +1,11 @@
 package gui;
 
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.stream.Collectors;
 
 import chess.ChessException;
 import chess.ChessMatch;
@@ -9,14 +13,21 @@ import chess.ChessPiece;
 import chess.ChessPosition;
 import chess.Color;
 import chess.pieces.King;
+import gui.util.Alerts;
 import gui.util.PieceSymbols;
 import javafx.application.Platform;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
+import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
 import javafx.scene.control.MenuItem;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
 
 public class ChessViewController implements Initializable {
@@ -42,8 +53,22 @@ public class ChessViewController implements Initializable {
 	@FXML
 	private Label lblStatus;
 
+	@FXML
+	private FlowPane capturedWhitePane;
+
+	@FXML
+	private FlowPane capturedBlackPane;
+
+	@FXML
+	private ListView<String> moveHistoryList;
+
+	@FXML
+	private Button btNewGame;
+
 	private ChessMatch chessMatch;
 	private Button[][] squareButtons = new Button[8][8];
+	private List<ChessPiece> captured = new ArrayList<>();
+	private ObservableList<String> moveHistory = FXCollections.observableArrayList();
 
 	private ChessPosition selectedSource;
 	private boolean[][] possibleMoves;
@@ -53,6 +78,13 @@ public class ChessViewController implements Initializable {
 
 	@FXML
 	public void onMenuItemNewGameAction() {
+		if (!moveHistory.isEmpty()) {
+			Optional<ButtonType> result = Alerts.showConfirmation("Nova Partida", "Deseja reiniciar a partida atual?");
+			if (result.isEmpty() || result.get() != ButtonType.OK) {
+				return;
+			}
+		}
+		resetGame();
 	}
 
 	@FXML
@@ -66,8 +98,20 @@ public class ChessViewController implements Initializable {
 
 	@Override
 	public void initialize(URL uri, ResourceBundle rb) {
+		moveHistoryList.setItems(moveHistory);
 		chessMatch = new ChessMatch();
 		buildBoardGrid();
+		updateView();
+	}
+
+	private void resetGame() {
+		chessMatch = new ChessMatch();
+		captured.clear();
+		moveHistory.clear();
+		lastMoveSource = null;
+		lastMoveTarget = null;
+		feedbackMessage = "";
+		clearSelection();
 		updateView();
 	}
 
@@ -138,18 +182,43 @@ public class ChessViewController implements Initializable {
 
 		try {
 			ChessPosition origin = selectedSource;
-			chessMatch.performChessMove(origin, clicked);
+			int turnBefore = chessMatch.getTurn();
+			Color playerBefore = chessMatch.getCurrentPlayer();
+			ChessPiece capturedPiece = chessMatch.performChessMove(origin, clicked);
+
+			if (capturedPiece != null) {
+				captured.add(capturedPiece);
+			}
+
 			lastMoveSource = origin;
 			lastMoveTarget = clicked;
 			feedbackMessage = "";
 			clearSelection();
+
+			String playerLabel = playerBefore == Color.WHITE ? "Brancas" : "Pretas";
+			String actionSymbol = capturedPiece != null ? " x " : " -> ";
+			String suffix = "";
+			if (chessMatch.getCheckMate()) {
+				suffix = " #";
+			}
+			else if (chessMatch.getCheck()) {
+				suffix = " +";
+			}
+			moveHistory.add(turnBefore + ". " + playerLabel + ": " + origin + actionSymbol + clicked + suffix);
+			moveHistoryList.scrollTo(moveHistory.size() - 1);
+
+			updateView();
+
+			if (chessMatch.getCheckMate()) {
+				String winner = chessMatch.getCurrentPlayer() == Color.WHITE ? "BRANCAS" : "PRETAS";
+				Alerts.showAlert("Fim de Jogo", "XEQUE-MATE!", "Vencedor: " + winner, AlertType.INFORMATION);
+			}
 		}
 		catch (ChessException e) {
 			feedbackMessage = e.getMessage();
 			clearSelection();
+			updateView();
 		}
-
-		updateView();
 	}
 
 	private void selectPiece(ChessPosition position) {
@@ -227,7 +296,15 @@ public class ChessViewController implements Initializable {
 		}
 
 		lblTurn.setText("Turno: " + chessMatch.getTurn());
-		lblCurrentPlayer.setText("Vez: " + (chessMatch.getCurrentPlayer() == Color.WHITE ? "BRANCAS" : "PRETAS"));
+		lblCurrentPlayer.getStyleClass().removeAll("player-white-turn", "player-black-turn");
+		if (chessMatch.getCurrentPlayer() == Color.WHITE) {
+			lblCurrentPlayer.setText("Vez: BRANCAS");
+			lblCurrentPlayer.getStyleClass().add("player-white-turn");
+		}
+		else {
+			lblCurrentPlayer.setText("Vez: PRETAS");
+			lblCurrentPlayer.getStyleClass().add("player-black-turn");
+		}
 
 		if (chessMatch.getCheckMate()) {
 			String winner = chessMatch.getCurrentPlayer() == Color.WHITE ? "BRANCAS" : "PRETAS";
@@ -238,6 +315,28 @@ public class ChessViewController implements Initializable {
 		}
 		else {
 			lblStatus.setText(feedbackMessage);
+		}
+
+		updateCapturedPanes();
+	}
+
+	private void updateCapturedPanes() {
+		capturedWhitePane.getChildren().clear();
+		capturedBlackPane.getChildren().clear();
+
+		List<ChessPiece> whiteCaptured = captured.stream().filter(x -> x.getColor() == Color.WHITE).collect(Collectors.toList());
+		List<ChessPiece> blackCaptured = captured.stream().filter(x -> x.getColor() == Color.BLACK).collect(Collectors.toList());
+
+		for (ChessPiece p : whiteCaptured) {
+			Label lbl = new Label(PieceSymbols.getSymbol(p));
+			lbl.getStyleClass().add("captured-piece-white");
+			capturedWhitePane.getChildren().add(lbl);
+		}
+
+		for (ChessPiece p : blackCaptured) {
+			Label lbl = new Label(PieceSymbols.getSymbol(p));
+			lbl.getStyleClass().add("captured-piece-black");
+			capturedBlackPane.getChildren().add(lbl);
 		}
 	}
 }
