@@ -1,5 +1,6 @@
 package gui;
 
+import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
@@ -7,20 +8,25 @@ import java.util.Optional;
 import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 
+import application.ChessGuiApp;
 import chess.ChessException;
 import chess.ChessMatch;
 import chess.ChessPiece;
 import chess.ChessPosition;
 import chess.Color;
 import chess.pieces.King;
+import gui.listeners.DataChangeListener;
 import gui.util.Alerts;
 import gui.util.PieceSymbols;
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
@@ -29,8 +35,10 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.MenuItem;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
-public class ChessViewController implements Initializable {
+public class ChessViewController implements Initializable, DataChangeListener {
 
 	@FXML
 	private MenuItem menuItemNewGame;
@@ -94,6 +102,25 @@ public class ChessViewController implements Initializable {
 
 	@FXML
 	public void onMenuItemAboutAction() {
+		try {
+			FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/AboutView.fxml"));
+			Parent parent = loader.load();
+
+			Stage dialogStage = new Stage();
+			dialogStage.setTitle("Sobre");
+			Scene scene = new Scene(parent);
+			scene.getStylesheets().add(getClass().getResource("/gui/chess.css").toExternalForm());
+			dialogStage.setScene(scene);
+			dialogStage.setResizable(false);
+			if (ChessGuiApp.getMainScene() != null) {
+				dialogStage.initOwner(ChessGuiApp.getMainScene().getWindow());
+			}
+			dialogStage.initModality(Modality.WINDOW_MODAL);
+			dialogStage.showAndWait();
+		}
+		catch (IOException e) {
+			Alerts.showAlert("Erro", "Erro ao carregar tela Sobre", e.getMessage(), AlertType.ERROR);
+		}
 	}
 
 	@Override
@@ -101,6 +128,11 @@ public class ChessViewController implements Initializable {
 		moveHistoryList.setItems(moveHistory);
 		chessMatch = new ChessMatch();
 		buildBoardGrid();
+		updateView();
+	}
+
+	@Override
+	public void onDataChanged() {
 		updateView();
 	}
 
@@ -195,6 +227,12 @@ public class ChessViewController implements Initializable {
 			feedbackMessage = "";
 			clearSelection();
 
+			String promotedSuffix = "";
+			if (chessMatch.getPromoted() != null) {
+				String chosenType = openPromotionDialog();
+				promotedSuffix = "=" + chosenType;
+			}
+
 			String playerLabel = playerBefore == Color.WHITE ? "Brancas" : "Pretas";
 			String actionSymbol = capturedPiece != null ? " x " : " -> ";
 			String suffix = "";
@@ -204,7 +242,7 @@ public class ChessViewController implements Initializable {
 			else if (chessMatch.getCheck()) {
 				suffix = " +";
 			}
-			moveHistory.add(turnBefore + ". " + playerLabel + ": " + origin + actionSymbol + clicked + suffix);
+			moveHistory.add(turnBefore + ". " + playerLabel + ": " + origin + actionSymbol + clicked + promotedSuffix + suffix);
 			moveHistoryList.scrollTo(moveHistory.size() - 1);
 
 			updateView();
@@ -218,6 +256,35 @@ public class ChessViewController implements Initializable {
 			feedbackMessage = e.getMessage();
 			clearSelection();
 			updateView();
+		}
+	}
+
+	private String openPromotionDialog() {
+		try {
+			FXMLLoader loader = new FXMLLoader(getClass().getResource("/gui/PromotionDialog.fxml"));
+			Parent parent = loader.load();
+
+			PromotionDialogController controller = loader.getController();
+			controller.setChessMatch(chessMatch);
+			controller.subscribeDataChangeListener(this);
+
+			Stage dialogStage = new Stage();
+			dialogStage.setTitle("Promoção");
+			Scene scene = new Scene(parent);
+			scene.getStylesheets().add(getClass().getResource("/gui/chess.css").toExternalForm());
+			dialogStage.setScene(scene);
+			dialogStage.setResizable(false);
+			if (ChessGuiApp.getMainScene() != null) {
+				dialogStage.initOwner(ChessGuiApp.getMainScene().getWindow());
+			}
+			dialogStage.initModality(Modality.WINDOW_MODAL);
+			dialogStage.showAndWait();
+
+			return controller.getSelectedType();
+		}
+		catch (IOException e) {
+			Alerts.showAlert("Erro", "Erro ao abrir janela de promoção", e.getMessage(), AlertType.ERROR);
+			return "Q";
 		}
 	}
 

@@ -189,3 +189,37 @@
 .action-button:hover {
 	-fx-background-color: #1d4ed8;
 }
+
+.dialog-pane {
+	-fx-background-color: #1e242b;
+	-fx-font-family: "Segoe UI", sans-serif;
+}
+
+.promo-button {
+	-fx-background-color: #334155;
+	-fx-text-fill: #f8fafc;
+	-fx-font-size: 13px;
+	-fx-font-weight: bold;
+	-fx-background-radius: 8px;
+	-fx-border-color: #475569;
+	-fx-border-radius: 8px;
+	-fx-cursor: hand;
+}
+
+.promo-button:hover {
+	-fx-background-color: #475569;
+	-fx-border-color: #38bdf8;
+}
+
+.promo-glyph-white {
+	-fx-font-family: "Segoe UI Symbol", "DejaVu Sans", sans-serif;
+	-fx-font-size: 36px;
+	-fx-text-fill: #ffffff;
+	-fx-effect: dropshadow(three-pass-box, rgba(0, 0, 0, 0.85), 3, 0.85, 0, 1);
+}
+
+.promo-glyph-black {
+	-fx-font-family: "Segoe UI Symbol", "DejaVu Sans", sans-serif;
+	-fx-font-size: 36px;
+	-fx-text-fill: #facc15;
+}

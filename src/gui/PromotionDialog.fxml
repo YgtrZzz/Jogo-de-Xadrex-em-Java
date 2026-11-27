@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox alignment="CENTER" prefHeight="210.0" prefWidth="400.0" spacing="16.0" styleClass="dialog-pane" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="gui.PromotionDialogController">
+   <padding>
+      <Insets bottom="22.0" left="22.0" right="22.0" top="22.0" />
+   </padding>
+   <children>
+      <Label styleClass="panel-title" text="Promoção de Peão" />
+      <Label styleClass="info-label" text="Escolha a peça para promover:" />
+      <HBox alignment="CENTER" spacing="12.0">
+         <children>
+            <Button fx:id="btQueen" contentDisplay="TOP" mnemonicParsing="false" onAction="#onBtQueenAction" prefHeight="92.0" prefWidth="80.0" styleClass="promo-button" text="Rainha" />
+            <Button fx:id="btRook" contentDisplay="TOP" mnemonicParsing="false" onAction="#onBtRookAction" prefHeight="92.0" prefWidth="80.0" styleClass="promo-button" text="Torre" />
+            <Button fx:id="btBishop" contentDisplay="TOP" mnemonicParsing="false" onAction="#onBtBishopAction" prefHeight="92.0" prefWidth="80.0" styleClass="promo-button" text="Bispo" />
+            <Button fx:id="btKnight" contentDisplay="TOP" mnemonicParsing="false" onAction="#onBtKnightAction" prefHeight="92.0" prefWidth="80.0" styleClass="promo-button" text="Cavalo" />
+         </children>
+      </HBox>
+   </children>
+</VBox>
